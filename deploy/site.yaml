@@ -18,6 +18,12 @@ Parameters:
     Default: dhanpraja231/raja-site
     AllowedPattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
     Description: owner/repo allowed to deploy.
+  GitHubImmutableRepository:
+    Type: String
+    Default: dhanpraja231@66559537/raja-site@1474835564
+    Description: >-
+      The same repo as owner@ownerId/repo@repoId. GitHub puts this form in the OIDC subject when the repo uses
+      immutable subjects (gh api repos/OWNER/REPO/actions/oidc/customization/sub shows the prefix).
   CreateGitHubOidcProvider:
     Type: String
     AllowedValues: ["true", "false"]
@@ -185,7 +191,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepository}:environment:production"
+                token.actions.githubusercontent.com:sub:
+                  - !Sub "repo:${GitHubRepository}:environment:production"
+                  - !Sub "repo:${GitHubImmutableRepository}:environment:production"
       Policies:
         - PolicyName: deploy-site
           PolicyDocument:
