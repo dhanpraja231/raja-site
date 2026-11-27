@@ -1,0 +1,54 @@
+name: Build and deploy
+
+# Every push to main builds index.html from src/, uploads only that file to S3 and refreshes CloudFront.
+# Pull requests only build. The deploy job is skipped until the AWS repository variables are set (see deploy/README.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 src/build.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: index.html
+          retention-days: 7
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # GitHub signs in to AWS with OIDC, so no AWS keys are stored here
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: out
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      # Only the built page is published. src/, deploy/ and notes never reach the bucket.
+      - name: Upload the page
+        run: aws s3 cp out/index.html s3://${{ vars.SITE_BUCKET }}/index.html --content-type "text/html; charset=utf-8" --cache-control "public, max-age=0, must-revalidate"
+      - name: Refresh CloudFront
+        run: aws cloudfront create-invalidation --distribution-id ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"

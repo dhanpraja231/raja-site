@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subramania Raja</title>
+<meta name="description" content="Subramania Raja is CEO of Factoriet and creator of Agentic Resource Registry.">
+<link rel="canonical" href="https://raja.factoriet.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raja.factoriet.io/">
+<meta property="og:title" content="Subramania Raja">
+<meta property="og:description" content="CEO of Factoriet and creator of Agentic Resource Registry.">
+<meta name="theme-color" content="#0f2b24">
+<link rel="icon" href="{{FAVICON}}">
+<style>
+/* Bricolage Grotesque, SIL Open Font License 1.1 */
+@font-face{font-family:"Bricolage";font-style:normal;font-weight:200 800;font-display:swap;src:url(data:font/woff2;base64,{{FONT}}) format("woff2")}
+/* One text color on the page background, no secondary grey */
+:root{--deep:#0f2b24;--well:#0a1f1a;--lift:#17392f;--line:#3f7561;--edge:#86bca6;--ink:#f4f7ef;--green:#b8e86b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{background:var(--deep);color:var(--ink);font:400 1.0625rem/1.6 "Bricolage",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:inherit;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{color:var(--green)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.wrap{max-width:74rem;margin:0 auto;padding:0 1.5rem}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding-top:1.5rem;font-weight:700}
+.top nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+
+.intro{padding-top:3rem;padding-bottom:2.5rem}
+h1{font-size:clamp(2.35rem,4.6vw,3.6rem);font-weight:800;line-height:1.06;letter-spacing:-.025em;max-width:22ch;text-wrap:balance}
+.intro p{font-size:1.2rem;line-height:1.5;max-width:52rem;margin-top:1rem;text-wrap:pretty}
+
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem;align-items:start;padding-bottom:5rem}
+.rack{position:sticky;top:1.5rem}
+.rack svg{display:block;width:100%;height:auto;font-family:"Bricolage",sans-serif}
+.js .drawer{cursor:pointer}
+.hint{margin-top:1rem;font-weight:700}
+
+.tabs{display:none;flex-wrap:wrap;border:2px solid var(--line);width:max-content;max-width:100%}
+.js .tabs{display:flex}
+.tabs button{font:700 1rem/1.2 "Bricolage",sans-serif;color:var(--ink);background:transparent;border:0;padding:.75rem 1.15rem;cursor:pointer}
+.tabs button:hover{color:var(--green)}
+.tabs button[aria-selected="true"]{background:var(--green);color:var(--deep)}
+.tabs button:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+
+.panel{padding-top:2.25rem}
+.panel+.panel{margin-top:2rem;border-top:2px solid var(--line)}
+.js .panel+.panel{margin-top:0;border-top:0}
+h2{font-size:clamp(1.75rem,3.4vw,2.5rem);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.panel>p{max-width:38rem;margin-top:1rem}
+.figures{font-size:1.5rem;font-weight:700;line-height:1.35}
+.links{display:flex;flex-wrap:wrap;gap:.75rem 1.75rem;margin-top:1.75rem;font-weight:700}
+
+/* how a resource moves through the registry */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 1.75rem minmax(0,1fr) 1.75rem minmax(0,1fr);align-items:center;margin-top:2rem}
+.flow>div{background:var(--well);border:2px solid var(--line);padding:1rem;height:100%}
+.flow>i{height:2px;background:var(--green)}
+.flow h3{font-size:1.0625rem;line-height:1.3;color:var(--green);margin-bottom:.5rem}
+.flow ul{list-style:none;line-height:1.75}
+
+/* the factory loop, read clockwise */
+.loop{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 3rem minmax(0,1fr);grid-template-rows:auto 3rem auto;grid-template-areas:"a ab b" "da . bc" "d cd c";margin-top:2rem;max-width:38rem}
+.loop li:not(.arrow){background:var(--well);border:2px solid var(--line);padding:1.25rem;font-weight:700;line-height:1.35;display:flex;align-items:center;min-height:6.5rem}
+.loop .a{grid-area:a}.loop .b{grid-area:b}.loop .c{grid-area:c}.loop .d{grid-area:d}
+.arrow{position:relative;color:var(--green);background:currentColor}
+.arrow::after{content:"";position:absolute;border:7px solid transparent}
+.ab,.cd{height:2px;align-self:center}
+.bc,.da{width:2px;justify-self:center}
+.ab{grid-area:ab}.bc{grid-area:bc}.cd{grid-area:cd}.da{grid-area:da}
+.ab::after{right:0;top:-6px;border-left:10px solid var(--green);border-right:0}
+.bc::after{bottom:0;left:-6px;border-top:10px solid var(--green);border-bottom:0}
+.cd::after{left:0;top:-6px;border-right:10px solid var(--green);border-left:0}
+.da::after{top:0;left:-6px;border-bottom:10px solid var(--green);border-top:0}
+
+.ticket{display:grid;grid-template-columns:auto minmax(0,1fr);margin-top:2rem;background:var(--green);color:var(--deep);max-width:36rem}
+.ticket .day{padding:1.25rem 1.5rem;border-right:3px solid var(--deep);display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700;line-height:1.2}
+.ticket .day b{font-size:4rem;font-weight:800;line-height:1}
+.ticket dl{padding:1.25rem 1.5rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem 1.25rem}
+.ticket dt{font-weight:800}
+
+.history{padding-bottom:4.5rem}
+.history ul{list-style:none;margin-top:2rem;border-bottom:2px solid var(--line)}
+.history li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:.75rem 3rem;padding:1.5rem 0;border-top:2px solid var(--line)}
+.history h3{font-size:1.35rem;line-height:1.25;color:var(--green)}
+.history li>p{max-width:38rem}
+.aside{margin-top:1.5rem;max-width:52rem}
+
+.supported{padding-top:1rem;padding-bottom:4.5rem}
+.supported ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin-top:2rem}
+.supported li{background:var(--deep)}
+.supported a{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;padding:0 .75rem 1.25rem;text-decoration:none;line-height:1.35;font-size:.9375rem}
+.supported a:hover{background:var(--lift);color:var(--ink)}
+.supported a:focus-visible{outline-offset:-4px}
+.supported strong{font-size:1.0625rem;margin-bottom:.25rem}
+.logo{height:7rem;width:100%;display:flex;align-items:center;justify-content:center}
+.logo img{max-width:100%}
+.w-wide{width:12rem}
+.w-mid{width:10rem}
+.h-mark{height:3.25rem}
+
+footer{background:var(--green);color:var(--deep);padding:4rem 0 2.5rem}
+.discord{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.5rem 3rem;align-items:start}
+.discord h2{font-size:clamp(2.1rem,4vw,3.1rem)}
+.discord p{max-width:38rem}
+.discord p+p{margin-top:1rem}
+.discord .members{font-size:1.5rem;font-weight:700;line-height:1.35}
+.join{display:inline-block;margin-top:1.75rem;padding:.9rem 1.6rem;background:var(--deep);color:var(--ink);font-weight:700;text-decoration:none;border:2px solid var(--deep)}
+.elsewhere{margin-top:3rem;padding-top:1.25rem;border-top:2px solid var(--deep)}
+footer h2{max-width:20ch}
+footer a{text-decoration-color:var(--deep)}
+footer a:hover{color:var(--deep);background:var(--ink)}
+footer a.join:hover{background:var(--ink);border-color:var(--deep)}
+footer a:focus-visible{outline-color:var(--deep)}
+
+@media (max-width:64rem){
+  .discord{grid-template-columns:minmax(0,1fr)}
+  .bench{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .rack{position:static;max-width:30rem;width:100%}
+  .supported ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:40rem){
+  .intro{padding-top:2.75rem;padding-bottom:2rem}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .flow>i{height:1.25rem;width:2px;justify-self:center}
+  .tabs{width:100%}
+  .tabs button{flex:1 1 0;padding:.75rem .4rem;font-size:.9375rem}
+  .history li{grid-template-columns:minmax(0,1fr)}
+  .loop{grid-template-columns:minmax(0,1fr) 2rem minmax(0,1fr);grid-template-rows:auto 2.25rem auto}
+  .loop li:not(.arrow){padding:.85rem;font-size:.9375rem}
+  .ticket{grid-template-columns:minmax(0,1fr)}
+  .ticket .day{border-right:0;border-bottom:3px solid var(--deep)}
+}
+{{FUNCSS}}</style>
+</head>
+<body>
+<header class="wrap top">
+  <a href="https://raja.factoriet.io/">Subramania Raja</a>
+  <nav aria-label="Elsewhere">
+    <a href="#games" data-needs-js hidden>Games</a>
+    <a href="https://github.com/dhanpraja231">GitHub</a>
+    <a href="https://www.linkedin.com/in/subramania-raja/">LinkedIn</a>
+    <a href="https://x.com/dhanpraja231">X</a>
+    <a href="https://discord.com/invite/SFPjnTWddk">Discord</a>
+    <a href="https://factoriet.io/">Factoriet</a>
+    <a href="https://agenticresourceregistry.io/">Agentic Resource Registry</a>
+    <button type="button" class="motion" data-needs-js hidden>Pause motion</button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <h1>I build anti-slop software factories.</h1>
+    <p>I'm Subramania Raja, CEO of Factoriet and creator of Agentic Resource Registry. I'm also a Founder in Residence at Entrepreneurs First.</p>
+  </div>
+
+  <div class="wrap bench">
+    <div class="rack">
+      <svg viewBox="{{VIEWBOX}}" aria-hidden="true">{{CABINETS}}</svg>
+      <p class="hint" hidden>Pick a drawer to open it.</p>
+    </div>
+
+    <div>
+      <div class="tabs" role="tablist" aria-label="Drawers">
+        <button role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true">Factoriet</button>
+        <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1">The registry</button>
+        <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Community</button>
+      </div>
+
+      <section class="panel" id="panel-0" aria-labelledby="tab-0">
+        <h2>Factoriet</h2>
+        <p>I help teams build custom software factories. Agents improve your product on their own, while your team stays on the loop and steers.</p>
+        <ol class="loop">
+          <li class="a">Agents run tasks with approved skills</li>
+          <li class="b">Evals score the results</li>
+          <li class="c">Weak skills get fixed</li>
+          <li class="d">Another agent reviews changes before they merge</li>
+          <li class="arrow ab" aria-hidden="true"></li>
+          <li class="arrow bc" aria-hidden="true"></li>
+          <li class="arrow cd" aria-hidden="true"></li>
+          <li class="arrow da" aria-hidden="true"></li>
+        </ol>
+        <p>Agents look up approved skills when a task needs them. Your team and one of our experts set the evals and review rules, and step in when needed.</p>
+        <div class="links">
+          <a href="https://factoriet.io/">Visit factoriet.io</a>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-1" aria-labelledby="tab-1">
+        <h2>Agentic Resource Registry</h2>
+        <p>It used to be called Observal. It's an open-source, self-hosted registry, under Apache 2.0, where teams share and discover coding agent resources.</p>
+        <p class="figures"><span data-count="3">3</span>M+ downloads and <span data-count="4.5" data-dec="1">4.5</span>k GitHub stars.</p>
+        <div class="flow">
+          <div>
+            <h3>Someone adds</h3>
+            <ul><li>Skills</li><li>MCP servers</li><li>Hooks</li><li>Prompts</li><li>Agent files</li><li>Sandboxes</li></ul>
+          </div>
+          <i aria-hidden="true"></i>
+          <div>
+            <h3>The team reviews</h3>
+            <ul><li>Check submissions</li><li>Compare versions</li><li>Publish what's approved</li></ul>
+          </div>
+          <i aria-hidden="true"></i>
+          <div>
+            <h3>Agents use it</h3>
+            <ul><li>Claude Code</li><li>Cursor</li><li>Kiro</li><li>Codex</li><li>Pi and others</li></ul>
+          </div>
+        </div>
+        <p>It's a listed <a href="https://agenticresourcediscovery.org/ref_implementations/">reference implementation</a> of Agentic Resource Discovery.</p>
+        <div class="links">
+          <a href="https://github.com/AgenticResourceRegistry/AgenticResourceRegistry">Read the code</a>
+          <a href="https://docs.observal.io/">Read the docs</a>
+          <a href="https://agenticresourceregistry.io/">Visit the website</a>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-2" aria-labelledby="tab-2">
+        <h2>Out in the community</h2>
+        <p>I spoke at Open Source India 2026 about Observal, with a look at the Agentic AI Foundation and Agentic Resource Discovery.</p>
+        <div class="ticket">
+          <p class="stamp" aria-hidden="true">I spoke</p>
+          <p class="day"><b>7</b><span>October</span><span>2026</span></p>
+          <dl>
+            <dt>Event</dt><dd>Open Source India</dd>
+            <dt>Room</dt><dd>Hall A, NIMHANS Convention Center</dd>
+            <dt>City</dt><dd>Bengaluru</dd>
+          </dl>
+        </div>
+        <p>I'm also an Agentic AI Foundation chapter organizer in Chennai, where I co-hosted Agentic AI Day on 24 October 2026.</p>
+        <div class="links">
+          <a href="https://www.opensourceindia.in/osi-speakers-2026/subramania-raja/">See my speaker page</a>
+        </div>
+      </section>
+        </div>
+  </div>
+
+  <section class="wrap games" id="games" data-needs-js hidden>
+    <h2>Play while you're here</h2>
+
+    <div class="game" id="whowrote" tabindex="-1">
+      <div class="game-head">
+        <div>
+          <h3>Human or AI?</h3>
+          <p>Look at each sample and decide who made it: a person, or AI on autopilot. Press H or A.</p>
+        </div>
+        <dl class="hud">
+          <div><dt>Sample</dt><dd class="round">0 of 11</dd></div>
+          <div><dt>Correct</dt><dd class="correct">0</dd></div>
+          <div><dt>Best</dt><dd class="best">0</dd></div>
+        </dl>
+      </div>
+      <div class="modes" role="group" aria-label="What to judge">
+        <button type="button" aria-pressed="true">Posts</button>
+        <button type="button" aria-pressed="false">Websites</button>
+      </div>
+      <div class="sample"></div>
+      <div class="calls">
+        <button type="button" class="start">Start</button>
+        <button type="button" data-human hidden><kbd aria-hidden="true">H</kbd> A person</button>
+        <button type="button" data-ai hidden>AI <kbd aria-hidden="true">A</kbd></button>
+        <button type="button" class="next" hidden>Next sample</button>
+      </div>
+      <p class="verdict" role="status"></p>
+    </div>
+
+    <div class="game" id="filing" tabindex="-1">
+      <div class="game-head">
+        <div>
+          <h3>File it</h3>
+          <p>Put each resource in the right registry drawer. Click a drawer or press 1 to 4.</p>
+        </div>
+        <dl class="hud">
+          <div><dt>Filed</dt><dd class="filed">0 of 12</dd></div>
+          <div><dt>Correct</dt><dd class="correct">0</dd></div>
+          <div><dt>Time</dt><dd class="clock">0s</dd></div>
+        </dl>
+      </div>
+      <div class="desk">
+        <div class="tray">
+          <div class="slip" aria-live="polite"><p class="slip-text">Twelve resources are waiting to be filed.</p></div>
+          <button type="button" class="start">Start filing</button>
+          <p class="verdict" role="status"></p>
+        </div>
+        <div class="bins">
+          <button type="button" class="bin"><span class="paper" aria-hidden="true"></span><span class="face"><kbd>1</kbd> Skills<i aria-hidden="true"></i></span></button>
+          <button type="button" class="bin"><span class="paper" aria-hidden="true"></span><span class="face"><kbd>2</kbd> MCP servers<i aria-hidden="true"></i></span></button>
+          <button type="button" class="bin"><span class="paper" aria-hidden="true"></span><span class="face"><kbd>3</kbd> Hooks<i aria-hidden="true"></i></span></button>
+          <button type="button" class="bin"><span class="paper" aria-hidden="true"></span><span class="face"><kbd>4</kbd> Prompts<i aria-hidden="true"></i></span></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="wrap history">
+    <h2>Before this</h2>
+    <ul>
+      <li>
+        <div><h3>Appian</h3><p>Software Engineer II, 2025 to 2026</p></div>
+        <p>I built MCP servers that connected agents to Jira and internal docs, reworked AI infrastructure on AWS and GCP, and set up AI observability.</p>
+      </li>
+      <li>
+        <div><h3>Wells Fargo</h3><p>Software Engineer, 2023 to 2025</p></div>
+        <p>I built data pipelines and a data lake with PySpark and Hive. I won the company's global AI hackathon and joined its innovation team.</p>
+      </li>
+      <li>
+        <div><h3>College of Engineering, Guindy</h3><p>Electronics and Communication, 2019 to 2023</p></div>
+        <p>I was Vice President of the Anna University Student Entrepreneurship Club, and built Aucademics, an attendance and grades app with 3k+ downloads.</p>
+      </li>
+    </ul>
+    <p class="aside">On the side, I wrote <a href="https://github.com/dhanpraja231/kiro-cli-langfuse">kiro-cli-langfuse</a>, which appears in <a href="https://langfuse.com/integrations/developer-tools/kiro-cli">Langfuse's Kiro CLI guide</a>.</p>
+  </section>
+
+  <section class="wrap supported">
+    <h2>Supported by</h2>
+    <ul>
+{{SUPPORTERS}}
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="discord">
+      <h2>Come build with us on Discord.</h2>
+      <div>
+        <p class="members"><span data-count="2">2</span>k+ people are in the Observal server, the community around Agentic Resource Registry.</p>
+        <p>Join if you want to try the registry with your team, contribute to it or talk about coding agents.</p>
+        <p>I've also run weekly open-source workshops, and principal engineers from Microsoft, Google and other Fortune 500 companies have taken part.</p>
+        <a class="join" href="https://discord.com/invite/SFPjnTWddk">Join the Discord</a>
+      </div>
+    </div>
+    <p class="elsewhere">You can also <a href="https://x.com/dhanpraja231">follow me on X</a>, <a href="https://www.linkedin.com/in/subramania-raja/">connect on LinkedIn</a> or <a href="https://github.com/dhanpraja231">find me on GitHub</a>.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="cabinet-data">{{CABDATA}}</script>
+<script>
+{{APPJS}}</script>
+</body>
+</html>
