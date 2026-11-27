@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  raja.factoriet.io, a one-page static site. Private S3 bucket behind CloudFront (Origin Access Control),
-  an ACM certificate validated in the factoriet.io Route 53 zone, and a GitHub Actions OIDC role that can only
+  raja.observal.io, a one-page static site. Private S3 bucket behind CloudFront (Origin Access Control),
+  an ACM certificate validated in the observal.io Route 53 zone, and a GitHub Actions OIDC role that can only
   write this bucket and invalidate this distribution. Same pattern as the factoriet.io stack, with nothing shared
   except the hosted zone (this stack adds only the raja records and the certificate validation record).
   Deploy in us-east-1 (CloudFront certificates must live there).
@@ -9,10 +9,10 @@ Description: >-
 Parameters:
   DomainName:
     Type: String
-    Default: raja.factoriet.io
+    Default: raja.observal.io
   HostedZoneId:
     Type: AWS::Route53::HostedZone::Id
-    Description: The factoriet.io Route 53 hosted zone.
+    Description: The observal.io Route 53 hosted zone.
   GitHubRepository:
     Type: String
     Default: dhanpraja231/raja-site
