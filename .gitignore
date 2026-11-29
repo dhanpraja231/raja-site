@@ -1,5 +1,5 @@
 # built by src/build.py, locally and in CI
-index.html
+/index.html
 # private working notes, not for the repo
 HANDOFF.md
 __pycache__/
