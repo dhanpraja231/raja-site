@@ -27,87 +27,82 @@
   motionButton.addEventListener('click', function () { setStill(!still); });
   if (reduce.addEventListener) reduce.addEventListener('change', function () { setStill(reduce.matches); });
 
-  /* ---------- the cabinet, redrawn as drawers move ---------- */
-  var CFG = JSON.parse($('#cabinet-data').textContent);
-  var svg = $('.rack svg');
-  var C = 0.8660254, O = CFG.O, W = CFG.W, D = CFG.D, DH = CFG.DH, GAP = CFG.GAP, PULL = CFG.PULL;
-  var H = 3 * DH + 4 * GAP, col = CFG.colors;
-  var pulls = [0, 0, 0], speed = [0, 0, 0], selected = 0, hovered = -1, cabinetFrame = 0, booted = false;
+  /* ---------- portrait: a photo drawn in characters that scatter under the pointer ---------- */
+  (function () {
+    var box = $('.portrait'), canvas = $('canvas', box), ctx = canvas.getContext('2d');
+    var A = JSON.parse($('#portrait-data').textContent), ramp = A.ramp.slice(1), n = A.cols * A.rows;
+    var stir = new Float32Array(n), shown = new Uint8Array(n);   // how disturbed a cell is, and whether it is drawn disturbed
+    var cw = 0, ch = 0, ratio = 1, frame = 0, before = 0, last = null;
 
-  function P(x, y, z) { return [O[0] + (x - y) * C, O[1] + (x + y) * 0.5 - z + H]; }
-  function poly(pts, fill, stroke) {
-    var s = pts.map(function (p) { var q = P(p[0], p[1], p[2]); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
-    return '<polygon points="' + s + '" fill="' + fill + '" stroke="' + (stroke || col.edge) + '" stroke-width="1.3" stroke-linejoin="round"/>';
-  }
-  function zof(i) { return GAP + (2 - i) * (DH + GAP); }
-  function front(y, i) {
-    var on = i === selected, z = zof(i), x0 = 12, x1 = W - 12;
-    var out = poly([[x0, y, z], [x1, y, z], [x1, y, z + DH], [x0, y, z + DH]], on ? col.green : col.left) +
-      poly([[x0 + 100, y, z + 15], [x1 - 100, y, z + 15], [x1 - 100, y, z + 25], [x0 + 100, y, z + 25]], on ? col.deep : col.hole, on ? col.deep : col.hole);
-    if (on) {
-      var q = P(W / 2, y, z + 41);
-      out += '<text text-anchor="middle" transform="matrix(' + C + ',0.5,0,1,' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + ')" font-size="23" font-weight="700" fill="' + col.deep + '">' + CFG.labels[i] + '</text>';
+    function cell(i, jumbled) {
+      var c = i % A.cols, r = (i - c) / A.cols, letter = A.text[r][c];
+      var x = Math.round(c * cw), y = Math.round(r * ch);
+      ctx.clearRect(x, y, Math.round((c + 1) * cw) - x, Math.round((r + 1) * ch) - y);
+      if (letter === ' ') return;
+      if (jumbled) letter = ramp[Math.floor(Math.random() * ramp.length)];
+      ctx.fillStyle = jumbled && stir[i] > 0.45 ? '#b8e86b' : A.palette[(function (k) { return k > 90 ? k - 71 : k - 65; })(A.ink[r].charCodeAt(c))];
+      ctx.fillText(letter, (c + 0.5) * cw, (r + 0.5) * ch);
     }
-    return out;
-  }
-  function drawer(i) {
-    var pull = Math.max(0, pulls[i]), z = zof(i), x0 = 12, x1 = W - 12, y0 = D, y1 = D + pull;
-    if (pull < 0.6) return '<g class="drawer" data-i="' + i + '">' + front(D, i) + '</g>';
-    var out = poly([[x0, y0, z], [x1, y0, z], [x1, y0, z + DH], [x0, y0, z + DH]], col.hole, col.hole) +
-      poly([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col.hole) +
-      poly([[x0, y0, z], [x0, y1, z], [x0, y1, z + DH - 14], [x0, y0, z + DH - 14]], col.left);
-    if (i === selected) {
-      for (var k = 0, yy = D + 20; yy < y1 - 6 && k < 3; k++, yy += 20) {
-        var rise = Math.min(1.12, Math.max(0, (pull - 24 - k * 14) / (PULL - 52)));
-        var top = z + 8 + (DH - 14) * rise, tab = x0 + 28 + k * 56, fill = k === 1 ? col.green : col.ink;
-        out += poly([[x0 + 14, yy, z + 8], [x1 - 14, yy, z + 8], [x1 - 14, yy, top], [x0 + 14, yy, top]], fill, col.deep) +
-          poly([[tab, yy, top], [tab + 44, yy, top], [tab + 44, yy, top + 12 * rise], [tab, yy, top + 12 * rise]], fill, col.deep);
+    function drawAll() { ctx.clearRect(0, 0, canvas.width, canvas.height); for (var i = 0; i < n; i++) { shown[i] = 0; cell(i, false); } }
+    function size() {
+      var w = box.clientWidth;
+      if (!w) return;
+      ratio = Math.min(3, window.devicePixelRatio || 1);
+      cw = w * ratio / A.cols; ch = cw * A.aspect;
+      canvas.width = Math.round(w * ratio); canvas.height = Math.round(ch * A.rows);
+      ctx.font = '600 ' + (cw * 1.62) + 'px Menlo, Consolas, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      drawAll();
+      wake();
+    }
+    function step(now) {
+      var fade = Math.min(0.1, (now - before) / 1000) / 0.9, busy = false;
+      frame = 0; before = now;
+      for (var i = 0; i < n; i++) {
+        if (!stir[i] && !shown[i]) continue;
+        stir[i] = Math.max(0, stir[i] - fade);
+        var jumbled = stir[i] > 0 && Math.random() < stir[i] * 1.5;
+        if (stir[i]) busy = true;
+        /* a cell keeps its letter for a few frames, so the jumble can be read as letters */
+        if (jumbled ? Math.random() < 0.3 : shown[i]) { cell(i, jumbled); shown[i] = jumbled ? 1 : 0; }
       }
+      if (busy) frame = requestAnimationFrame(step); else drawAll();   /* clears stray edges left by jumbled letters */
     }
-    out += poly([[x1, y0, z], [x1, y1, z], [x1, y1, z + DH - 14], [x1, y0, z + DH - 14]], col.right) + front(y1, i);
-    return '<g class="drawer" data-i="' + i + '">' + out + '</g>';
-  }
-  var body = (function () {
-    var out = poly([[0, D, 0], [W, D, 0], [W, D, H], [0, D, H]], col.right) +
-      poly([[W, 0, 0], [W, D, 0], [W, D, H], [W, 0, H]], col.right) +
-      poly([[0, 0, H], [W, 0, H], [W, D, H], [0, D, H]], col.top);
-    for (var k = 0; k < 7; k++) {
-      var y = 34 + k * 17, a = P(W, y, H - 46), b = P(W, y, H - 20);
-      out += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + col.edge + '" stroke-width="2"/>';
+    function wake() {
+      if (frame || still) return;
+      before = performance.now(); frame = requestAnimationFrame(step);
     }
-    return out;
+    function sweep(e) {
+      if (still) return;
+      var r = canvas.getBoundingClientRect(), to = { x: (e.clientX - r.left) * ratio, y: (e.clientY - r.top) * ratio };
+      var from = last || to, dx = to.x - from.x, dy = to.y - from.y, len = dx * dx + dy * dy, reach = 46 * ratio;
+      for (var i = 0; i < n; i++) {
+        var c = i % A.cols, x = (c + 0.5) * cw, y = ((i - c) / A.cols + 0.5) * ch;
+        var t = len ? Math.max(0, Math.min(1, ((x - from.x) * dx + (y - from.y) * dy) / len)) : 0;
+        var near = 1 - Math.sqrt(Math.pow(x - from.x - t * dx, 2) + Math.pow(y - from.y - t * dy, 2)) / reach;
+        if (near > stir[i]) stir[i] = near;
+      }
+      last = to;
+      wake();
+    }
+    canvas.hidden = false;
+    canvas.addEventListener('pointermove', sweep);
+    canvas.addEventListener('pointerdown', function (e) { last = null; sweep(e); });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (k) { canvas.addEventListener(k, function () { last = null; }); });
+    motionListeners.push(function () { if (still) { cancelAnimationFrame(frame); frame = 0; stir.fill(0); drawAll(); } });
+    /* on load the face settles out of jumbled characters, top to bottom */
+    if (!still) for (var i = 0; i < n; i++) stir[i] = 0.5 + 0.9 * (i / n);
+    size();
+    if ('ResizeObserver' in window) { var was = box.clientWidth; new ResizeObserver(function () { if (box.clientWidth !== was) { was = box.clientWidth; size(); } }).observe(box); }
+    else window.addEventListener('resize', size);
   })();
-  function paint() {
-    var order = [2, 1, 0].sort(function (a, b) { return pulls[a] - pulls[b]; });
-    svg.innerHTML = body + order.map(drawer).join('');
-  }
-  function target(i) { return !booted ? 0 : i === selected ? PULL : i === hovered ? 14 : 0; }
-  function stepCabinet() {
-    cabinetFrame = 0;
-    var moving = false;
-    for (var i = 0; i < 3; i++) {
-      var t = target(i);
-      if (still) { pulls[i] = t; speed[i] = 0; continue; }
-      speed[i] = (speed[i] + (t - pulls[i]) * 0.11) * 0.74;
-      pulls[i] += speed[i];
-      if (Math.abs(speed[i]) > 0.05 || Math.abs(t - pulls[i]) > 0.1) moving = true;
-      else { pulls[i] = t; speed[i] = 0; }
-    }
-    paint();
-    if (moving) moveCabinet();
-  }
-  function moveCabinet() { if (!cabinetFrame) cabinetFrame = requestAnimationFrame(stepCabinet); }
-  function drawerAt(e) { var d = e.target.closest ? e.target.closest('.drawer') : null; return d ? Number(d.getAttribute('data-i')) : -1; }
-  /* pointerdown is used because the drawing is repainted between press and release */
-  svg.addEventListener('pointerdown', function (e) { var i = drawerAt(e); if (i >= 0) openDrawer(i); });
-  svg.addEventListener('pointermove', function (e) { var i = drawerAt(e); if (i !== hovered) { hovered = i; moveCabinet(); } });
-  svg.addEventListener('pointerleave', function () { hovered = -1; moveCabinet(); });
 
   /* ---------- tabs and what moves inside each panel ---------- */
   var tabs = $$('.tabs [role="tab"]');
   var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
   panels.forEach(function (p) { p.setAttribute('role', 'tabpanel'); });
 
+  var booted = false;
   function countUp(el) {
     var end = Number(el.getAttribute('data-count')), dec = Number(el.getAttribute('data-dec') || 0), t0 = 0;
     if (still) { el.textContent = end.toFixed(dec); return; }
@@ -118,8 +113,8 @@
       if (p < 1 && !still) requestAnimationFrame(tick); else el.textContent = end.toFixed(dec);
     })();
   }
-  function openDrawer(i) {
-    selected = i; booted = true;
+  function openTab(i) {
+    booted = true;
     tabs.forEach(function (t, k) {
       t.setAttribute('aria-selected', String(k === i));
       t.tabIndex = k === i ? 0 : -1;
@@ -128,22 +123,20 @@
     $$('[data-count]', panels[i]).forEach(countUp);
     var stamp = $('.stamp', panels[i]);
     if (stamp) { stamp.classList.remove('hit'); void stamp.offsetWidth; stamp.classList.add('hit'); }
-    moveCabinet();
   }
   tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { openDrawer(i); });
+    t.addEventListener('click', function () { openTab(i); });
     t.addEventListener('keydown', function (e) {
       var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       e.preventDefault();
       var next = (i + step + tabs.length) % tabs.length;
-      openDrawer(next);
+      openTab(next);
       tabs[next].focus();
     });
   });
   panels.forEach(function (p, k) { p.hidden = k !== 0; });
-  paint();
-  setTimeout(function () { if (!booted) openDrawer(0); }, 450);
+  setTimeout(function () { if (!booted) openTab(0); }, 450);
 
   /* the factory loop: one job travelling round the four steps */
   var loopOrder = ['.a', '.ab', '.b', '.bc', '.c', '.cd', '.d', '.da'], loopAt = 0;
@@ -155,7 +148,7 @@
     loopAt = (loopAt + 1) % loopOrder.length;
   }
   setInterval(loopTick, 750);
-  motionListeners.push(function () { if (still) $$('.loop li').forEach(function (li) { li.classList.remove('on'); }); moveCabinet(); });
+  motionListeners.push(function () { if (still) $$('.loop li').forEach(function (li) { li.classList.remove('on'); }); });
 
   /* numbers further down count up the first time they are seen */
   if ('IntersectionObserver' in window) {

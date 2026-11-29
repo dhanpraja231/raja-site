@@ -1,7 +1,6 @@
 /* ---------- motion ---------- */
 button.motion{font:700 1rem/1.4 "Bricolage",sans-serif;color:var(--ink);background:transparent;border:2px solid var(--line);padding:.05rem .65rem;cursor:pointer}
 button.motion:hover{color:var(--green);border-color:var(--green)}
-.rack svg{touch-action:manipulation}
 .loop li{transition:transform .25s}
 .loop li:not(.arrow).on{background:var(--green);color:var(--deep);border-color:var(--green);transform:translateY(-4px)}
 .loop .arrow.on::before{content:"";position:absolute;width:12px;height:12px;background:var(--ink);z-index:1}

@@ -34,10 +34,11 @@ h1{font-size:clamp(2.35rem,4.6vw,3.6rem);font-weight:800;line-height:1.06;letter
 .intro p{font-size:1.2rem;line-height:1.5;max-width:52rem;margin-top:1rem;text-wrap:pretty}
 
 .bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem;align-items:start;padding-bottom:5rem}
-.rack{position:sticky;top:1.5rem}
-.rack svg{display:block;width:100%;height:auto;font-family:"Bricolage",sans-serif}
-.js .drawer{cursor:pointer}
-.hint{margin-top:1rem;font-weight:700}
+.portrait{position:sticky;top:1.5rem;container-type:inline-size}
+.portrait canvas{display:block;width:100%;touch-action:pan-y}
+/* 116 characters across, so the text fills the column whatever its width */
+.portrait pre{font:calc(100cqw / 116 / .6022)/calc(100cqw / 116 * 1.65) Menlo,Consolas,monospace;color:var(--edge);overflow:hidden}
+.js .portrait pre{display:none}
 
 .tabs{display:none;flex-wrap:wrap;border:2px solid var(--line);width:max-content;max-width:100%}
 .js .tabs{display:flex}
@@ -118,7 +119,7 @@ footer a:focus-visible{outline-color:var(--deep)}
 @media (max-width:64rem){
   .discord{grid-template-columns:minmax(0,1fr)}
   .bench{grid-template-columns:minmax(0,1fr);gap:2rem}
-  .rack{position:static;max-width:30rem;width:100%}
+  .portrait{position:static;max-width:26rem;width:100%}
   .supported ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:40rem){
@@ -157,13 +158,13 @@ footer a:focus-visible{outline-color:var(--deep)}
   </div>
 
   <div class="wrap bench">
-    <div class="rack">
-      <svg viewBox="{{VIEWBOX}}" aria-hidden="true">{{CABINETS}}</svg>
-      <p class="hint" hidden>Pick a drawer to open it.</p>
+    <div class="portrait" role="img" aria-label="Portrait of Subramania Raja drawn in text characters">
+      <canvas hidden></canvas>
+      <pre>{{PORTRAIT_TEXT}}</pre>
     </div>
 
     <div>
-      <div class="tabs" role="tablist" aria-label="Drawers">
+      <div class="tabs" role="tablist" aria-label="What I work on">
         <button role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true">Factoriet</button>
         <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1">The registry</button>
         <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Community</button>
@@ -336,7 +337,7 @@ footer a:focus-visible{outline-color:var(--deep)}
   </div>
 </footer>
 
-<script type="application/json" id="cabinet-data">{{CABDATA}}</script>
+<script type="application/json" id="portrait-data">{{PORTRAIT}}</script>
 <script>
 {{APPJS}}</script>
 </body>

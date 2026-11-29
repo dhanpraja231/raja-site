@@ -17,11 +17,19 @@ def page(b, **kw):
     return pg, errs
 
 def state(pg):
-    return pg.evaluate("()=>({tab:document.querySelector('[aria-selected=true]').id,panels:[...document.querySelectorAll('.panel')].filter(p=>!p.hidden).map(p=>p.id),label:[...document.querySelectorAll('.rack svg text')].map(t=>t.textContent),overflow:document.documentElement.scrollWidth-innerWidth})")
+    return pg.evaluate("()=>({tab:document.querySelector('[aria-selected=true]').id,panels:[...document.querySelectorAll('.panel')].filter(p=>!p.hidden).map(p=>p.id),overflow:document.documentElement.scrollWidth-innerWidth})")
 
-def drawer_point(pg, i):
-    return pg.evaluate("""(i)=>{const r=document.querySelector('.rack svg').getBoundingClientRect();
-      for(let y=r.bottom-4;y>r.top;y-=5)for(let x=r.left+4;x<r.right;x+=5){const e=document.elementFromPoint(x,y);const d=e&&e.closest&&e.closest('.drawer');if(d&&+d.dataset.i===i)return [x,y]}return null}""", i)
+def art(pg):
+    """The portrait's pixels, summed up: share of the canvas with ink, and a hash to compare states."""
+    return pg.evaluate("""()=>{const c=document.querySelector('.portrait canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let n=0,h=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>40)n++;h=(h*31+d[i]+d[i+1]*3+d[i+3]*7)|0}return [Math.round(400*n/d.length)/100,h]}""")
+
+def rest_state(pg):
+    art(pg); pg.wait_for_timeout(200); return art(pg)   # the first readback can round pixels by 1
+
+def sweep(pg):
+    r = pg.locator('.portrait canvas').bounding_box(); x, y = r['x'] + r['width'] / 2, r['y'] + min(r['height'], 500) / 2
+    pg.mouse.move(x - 80, y); pg.mouse.move(x + 80, y, steps=8); pg.wait_for_timeout(120)
 
 def play_who(pg, mode, tap=False):
     """Play a whole Human or AI round with mixed answers. Checks the score matches the verdicts."""
@@ -45,19 +53,23 @@ with sync_playwright() as p:
     pg, errs = page(b, viewport={'width': 1280, 'height': 860})
     print('load', state(pg))
     pg.screenshot(path='first-screen.png')
-    for i in (2, 1, 0):
-        pt = drawer_point(pg, i); pg.mouse.click(*pt); pg.wait_for_timeout(1100)
-        print('mouse drawer', i, state(pg))
-    pg.locator('#tab-1').click(); pg.wait_for_timeout(1300); pg.locator('.bench').screenshot(path='desktop-drawer1.png')
+    # readbacks move the canvas to CPU text drawing, so settle once after reading before taking the baseline
+    pg.wait_for_timeout(1500); rest_state(pg); sweep(pg); pg.mouse.move(5, 5); pg.wait_for_timeout(1800)
+    rest = rest_state(pg); sweep(pg); hit = art(pg)
+    pg.locator('.portrait').screenshot(path='portrait-swept.png')
+    pg.mouse.move(5, 5); pg.wait_for_timeout(1800); after = art(pg)
+    print('portrait ink', rest[0], '| pointer scatters it', hit != rest, '| settles back', after == rest)
+    pg.locator('.portrait').screenshot(path='portrait.png')
+    pg.locator('#tab-1').click(); pg.wait_for_timeout(1300); pg.locator('.bench').screenshot(path='desktop-tab1.png')
     print('stats', pg.inner_text('#panel-1 .figures'))
-    pg.locator('#tab-2').click(); pg.wait_for_timeout(1300); pg.locator('.bench').screenshot(path='desktop-drawer2.png')
+    pg.locator('#tab-2').click(); pg.wait_for_timeout(1300); pg.locator('.bench').screenshot(path='desktop-tab2.png')
     pg.locator('#tab-0').click()
     seen = set()
     for _ in range(12):
         pg.wait_for_timeout(500)
         seen.add(pg.evaluate("()=>document.querySelector('.loop .on')?.className"))
     print('loop steps seen', len(seen))
-    pg.wait_for_timeout(300); pg.locator('.bench').screenshot(path='desktop-drawer0.png')
+    pg.wait_for_timeout(300); pg.locator('.bench').screenshot(path='desktop-tab0.png')
 
     # human or AI
     pg.locator('#whowrote').scroll_into_view_if_needed(); pg.locator('#whowrote').screenshot(path='who-idle.png')
@@ -88,13 +100,14 @@ with sync_playwright() as p:
     # reduced motion
     pg, errs = page(b, viewport={'width': 1280, 'height': 860}, reduced_motion='reduce')
     print('reduced: still', pg.evaluate("()=>document.documentElement.classList.contains('still')"), 'anims', pg.evaluate("()=>document.getAnimations().length"), state(pg))
+    rest = rest_state(pg); sweep(pg); print('reduced: portrait drawn', rest[0] > .05, '| stays still', art(pg) == rest)
     play_who(pg, 0); print('reduced errors', errs)
 
     # phone with touch
     pg, errs = page(b, viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
     print('mobile load', state(pg))
-    pt = drawer_point(pg, 2)
-    if pt: pg.touchscreen.tap(*pt); pg.wait_for_timeout(1100); print('mobile tap drawer', state(pg))
+    pg.wait_for_timeout(1500); rest = rest_state(pg); pg.locator('.portrait canvas').tap(); pg.wait_for_timeout(100); print('mobile tap scatters portrait', art(pg) != rest)
+    pg.locator('#tab-2').tap(); pg.wait_for_timeout(500); print('mobile tab', state(pg))
     pg.locator('#tab-0').tap()
     pg.locator('#whowrote').scroll_into_view_if_needed(); play_who(pg, 1, tap=True)
     pg.locator('#filing').scroll_into_view_if_needed(); pg.locator('#filing .start').tap(); pg.wait_for_timeout(600)
@@ -104,7 +117,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width': 320, 'height': 700}); pg.wait_for_timeout(300); print('320px overflow', state(pg)['overflow'])
 
     ctx = b.new_context(java_script_enabled=False, viewport={'width': 1280, 'height': 860}); pg = ctx.new_page(); pg.goto(URL)
-    print('no-js panels', sum(pg.locator(f'#panel-{i}').is_visible() for i in range(3)), 'games hidden', not pg.locator('#games').is_visible(), 'motion btn hidden', not pg.locator('.motion').is_visible(), 'cabinet drawn', pg.locator('.rack polygon').count() > 10)
+    print('no-js panels', sum(pg.locator(f'#panel-{i}').is_visible() for i in range(3)), 'games hidden', not pg.locator('#games').is_visible(), 'motion btn hidden', not pg.locator('.motion').is_visible(), 'portrait text shown', pg.locator('.portrait pre').is_visible()); pg.locator('.portrait').screenshot(path='nojs-portrait.png')
     b.close()
 
 print('--- regression checks')
